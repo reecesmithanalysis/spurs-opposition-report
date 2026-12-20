@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Opposition Report: Tottenham Hotspur | Reece Smith</title>
+<meta name="description" content="Data-informed opposition report on Tottenham Hotspur (Premier League 2015/16) using Hudl StatsBomb open data. By Reece Smith.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #111b17;
+    --panel: #22312b;
+    --panel-2: #1a2621;
+    --line: #34463e;
+    --text: #e8efeb;
+    --muted: #9fb3a9;
+    --navy: #132257;
+    --blue: #7fa7ff;
+    --gold: #f2c14e;
+    --red: #ff7f7f;
+    --max: 1080px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Inter", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.6;
+  }
+  h1, h2, h3, .num, .kicker, nav a {
+    font-family: "Barlow Condensed", "Inter", sans-serif;
+    letter-spacing: 0.01em;
+  }
+  a { color: var(--blue); }
+  .wrap { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+  /* Header */
+  header.hero {
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #1a2a24 0%, var(--bg) 100%);
+    padding: 56px 0 40px;
+  }
+  .kicker {
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: 0.12em;
+    margin: 0 0 8px;
+  }
+  h1 {
+    font-size: clamp(40px, 6vw, 64px);
+    line-height: 1.02;
+    margin: 0 0 12px;
+    font-weight: 700;
+  }
+  .sub { color: var(--muted); font-size: 18px; margin: 0 0 28px; max-width: 760px; }
+  .meta {
+    display: flex; flex-wrap: wrap; gap: 12px 32px; align-items: center;
+    font-size: 14px; color: var(--muted);
+  }
+  .meta strong { color: var(--text); font-weight: 600; }
+  .data-credit { display: flex; align-items: center; gap: 10px; }
+  .data-credit img { height: 22px; width: auto; display: block; }
+
+  /* Nav */
+  nav.toc {
+    position: sticky; top: 0; z-index: 10;
+    background: rgba(17, 27, 23, 0.94);
+    backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav.toc .wrap { display: flex; gap: 18px; overflow-x: auto; padding-top: 12px; padding-bottom: 12px; }
+  nav a {
+    color: var(--muted); text-decoration: none; white-space: nowrap;
+    font-size: 16px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em;
+  }
+  nav a:hover { color: var(--text); }
+
+  /* Sections */
+  section { padding: 56px 0; border-bottom: 1px solid var(--line); scroll-margin-top: 52px; }
+  .sec-head { display: flex; align-items: baseline; gap: 14px; margin-bottom: 8px; }
+  .sec-no { font-family: "Barlow Condensed", sans-serif; color: var(--gold); font-size: 22px; font-weight: 700; }
+  h2 { font-size: 40px; margin: 0; line-height: 1.1; font-weight: 700; }
+  .lede { color: var(--muted); font-size: 18px; max-width: 780px; margin: 6px 0 28px; }
+  h3 { font-size: 24px; margin: 28px 0 10px; font-weight: 600; }
+  p { margin: 0 0 14px; }
+  ul.points { padding-left: 20px; margin: 0 0 14px; }
+  ul.points li { margin-bottom: 8px; }
+  ul.points li::marker { color: var(--gold); }
+
+  /* Summary cards */
+  .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 22px 22px 18px;
+  }
+  .card .tag {
+    font-family: "Barlow Condensed", sans-serif; text-transform: uppercase;
+    letter-spacing: 0.1em; font-size: 14px; font-weight: 600; color: var(--muted);
+  }
+  .card h3 { margin: 4px 0 8px; font-size: 24px; }
+  .card p { color: #cfdcd5; margin: 0; font-size: 15px; }
+  .card.beat { border-left: 4px solid var(--gold); }
+
+  /* Stat strip */
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 28px; }
+  .stat { background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; }
+  .stat .num { font-size: 40px; font-weight: 700; line-height: 1; color: var(--text); }
+  .stat .lbl { font-size: 13px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+
+  /* Figures */
+  figure { margin: 0 0 24px; }
+  figure img {
+    width: 100%; height: auto; display: block;
+    border-radius: 10px; border: 1px solid var(--line); background: var(--panel);
+    min-height: 120px;
+  }
+  figcaption { font-size: 13px; color: var(--muted); margin-top: 8px; }
+  .two-col { display: grid; grid-template-columns: 1.25fr 1fr; gap: 32px; align-items: start; }
+
+  /* Callouts */
+  .implication {
+    background: rgba(242, 193, 78, 0.08);
+    border: 1px solid rgba(242, 193, 78, 0.35);
+    border-left: 4px solid var(--gold);
+    border-radius: 8px;
+    padding: 16px 18px;
+    margin: 20px 0 0;
+  }
+  .implication .label {
+    font-family: "Barlow Condensed", sans-serif; text-transform: uppercase;
+    letter-spacing: 0.1em; font-weight: 700; color: var(--gold); font-size: 15px; display: block; margin-bottom: 4px;
+  }
+  .implication p { margin: 0; }
+  .implication p + p { margin-top: 8px; }
+  .note { font-size: 14px; color: var(--muted); border-left: 2px solid var(--line); padding-left: 12px; margin-top: 16px; }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 0 0 20px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th, td { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  thead th { color: var(--muted); font-weight: 600; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; }
+  tbody tr:hover { background: rgba(255,255,255,0.03); }
+  tr.hl td { color: var(--gold); font-weight: 600; }
+  td.good { color: #8fd6a8; }
+  td.bad { color: var(--red); }
+
+  /* Game plan */
+  .plan-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .plan-grid .card h3 { color: var(--gold); }
+  .plan-grid ul { margin: 0; padding-left: 18px; color: #cfdcd5; font-size: 15px; }
+  .plan-grid li { margin-bottom: 6px; }
+
+  footer { padding: 36px 0 60px; color: var(--muted); font-size: 14px; }
+  footer .data-credit img { height: 20px; }
+
+  @media (max-width: 820px) {
+    .summary-grid, .plan-grid, .two-col { grid-template-columns: 1fr; }
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    h2 { font-size: 34px; }
+  }
+
+  /* Print / PDF */
+  @media print {
+    @page { size: A4; margin: 14mm; }
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 11.5pt; }
+    nav.toc { display: none; }
+    header.hero { padding: 24px 0; }
+    section { padding: 24px 0; break-before: page; }
+    figure, .card, .implication, table { break-inside: avoid; }
+    .wrap { max-width: none; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <p class="kicker">Opposition report · Pre-match pack</p>
+    <h1>Tottenham Hotspur</h1>
+    <p class="sub">A data-informed opposition report on Mauricio Pochettino's Spurs, written as if preparing for a fixture against them at the end of the 2015/16 Premier League season.</p>
+    <div class="meta">
+      <span><strong>Analyst:</strong> Reece Smith</span>
+      <span><strong>Window:</strong> last 6 Premier League matches (vs Man Utd, Stoke, West Brom, Chelsea, Southampton, Newcastle)</span>
+      <span class="data-credit"><strong>Data:</strong> <img src="hudl-statsbomb-logo-reversed.png" alt="Hudl StatsBomb"></span>
+      <span><a href="https://github.com/reecesmithanalysis/spurs-opposition-report">View the code on GitHub</a></span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Report sections">
+  <div class="wrap">
+    <a href="#summary">Summary</a>
+    <a href="#in-possession">In possession</a>
+    <a href="#out-of-possession">Out of possession</a>
+    <a href="#transitions">Transitions</a>
+    <a href="#set-pieces">Set pieces</a>
+    <a href="#key-players">Key players</a>
+    <a href="#game-plan">Game plan</a>
+    <a href="#method">Method</a>
+  </div>
+</nav>
+
+<main>
+
+<!-- SUMMARY -->
+<section id="summary">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-no">00</span><h2>Manager's summary</h2></div>
+    <p class="lede">Four things to know about Spurs, and how to use them.</p>
+
+    <div class="summary-grid">
+      <div class="card beat">
+        <span class="tag">Out of possession</span>
+        <h3>An intense press, but a wide mid-block trap</h3>
+        <p>3rd most intense press in the league (PPDA 12.6), yet only 19% of pressures come in the attacking third. They wait for the ball to go wide in the middle third, then squeeze against the touchline. <strong>Play through the centre or switch early.</strong></p>
+      </div>
+      <div class="card beat">
+        <span class="tag">Transitions</span>
+        <h3>Exposed when they lose it</h3>
+        <p>79% of their turnovers happen in the opponent's half, with the centre-backs split and both full-backs high. Fast attacks against them mostly go <strong>straight through the middle</strong>, then <strong>behind Walker</strong>.</p>
+      </div>
+      <div class="card beat">
+        <span class="tag">Set pieces</span>
+        <h3>Their biggest source of chances</h3>
+        <p>3.59 xG and 4 goals from set pieces in 6 games, more than from fast breaks. 42% of corners target the near post and 21 shots came from free-kick situations. <strong>Guard the near post and don't foul in your own half.</strong></p>
+      </div>
+      <div class="card beat">
+        <span class="tag">Key players</span>
+        <h3>Stop the supply, not the finisher</h3>
+        <p>Lamela (right half-space) and Eriksen create; Kane and Alli finish. Kane takes the most shots, but many are low quality. <strong>Close the right half-space and track Alli's late runs.</strong></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IN POSSESSION -->
+<section id="in-possession">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-no">01</span><h2>In possession</h2></div>
+    <p class="lede">Build-up through split centre-backs into very high full-backs, with a narrow, compact attacking group.</p>
+
+    <figure>
+      <img src="pass_network.png" alt="Tottenham Hotspur pass network, last 6 Premier League matches 2015/16">
+      <figcaption>Pass network of completed passes between the 11 most involved players. Circle size = passes completed; line thickness = passes between the pair (minimum 8).</figcaption>
+    </figure>
+
+    <ul class="points">
+      <li><strong>Full-backs push very high.</strong> Rose and Walker average positions are level with or ahead of Dier, close to halfway. They provide nearly all of the team's width.</li>
+      <li><strong>Centre-backs split, Dier screens.</strong> Vertonghen and Alderweireld spread wide, with Dier positioned between and in front of them.</li>
+      <li><strong>Progression goes centre-back to full-back.</strong> The strongest links are Vertonghen to Rose, Alderweireld to Walker, and between the two centre-backs. Lloris plays short rather than long.</li>
+      <li><strong>Narrow attacking group.</strong> Mason, Dembélé, Eriksen, Kane and Lamela are packed into the central channel and rely on rotations and quick combinations.</li>
+    </ul>
+
+    <div class="implication">
+      <span class="label">Implication</span>
+      <p>When Spurs have the ball, both full-backs are committed high and only Dier screens the split centre-backs. The space behind the full-backs and between the centre-backs is there to attack once we win it back (see Transitions).</p>
+    </div>
+    <p class="note">Positions are the average location of the passes each player made, so attackers who drop in to link play (e.g. Kane) appear deeper than where they usually operate.</p>
+  </div>
+</section>
+
+<!-- OUT OF POSSESSION -->
+<section id="out-of-possession">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-no">02</span><h2>Out of possession</h2></div>
+    <p class="lede">One of the league's most aggressive pressing sides, but the press is set up to trap the ball wide in the middle third rather than hunt the goalkeeper.</p>
+
+    <div class="stats">
+      <div class="stat"><div class="num">12.6</div><div class="lbl">PPDA across the season (lower = more intense)</div></div>
+      <div class="stat"><div class="num">3rd</div><div class="lbl">Most intense press in the Premier League, 2015/16</div></div>
+      <div class="stat"><div class="num">~175</div><div class="lbl">Pressures per match in the 6-game window</div></div>
+      <div class="stat"><div class="num">19%</div><div class="lbl">Of pressures made in the attacking third</div></div>
+    </div>
+
+    <div class="two-col">
+      <figure>
+        <img src="league_ppda.png" alt="PPDA for all 20 Premier League teams in 2015/16">
+        <figcaption>Season PPDA for every Premier League team. Only Manchester United (12.2) and Liverpool (12.5) pressed more intensely; title winners Leicester ranked 13th (16.3).</figcaption>
+      </figure>
+      <div>
+        <h3 style="margin-top:0">Match by match</h3>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Opponent</th><th>Spurs PPDA</th><th>Opp. PPDA</th></tr></thead>
+            <tbody>
+              <tr><td>Manchester United</td><td>12.3</td><td class="bad">10.3</td></tr>
+              <tr><td>Stoke City</td><td>14.9</td><td class="bad">12.6</td></tr>
+              <tr><td>West Bromwich Albion</td><td class="good">8.7</td><td>19.3</td></tr>
+              <tr><td>Chelsea</td><td class="good">9.7</td><td>16.0</td></tr>
+              <tr><td>Southampton</td><td>11.2</td><td>15.2</td></tr>
+              <tr><td>Newcastle United</td><td>12.8</td><td>24.5</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Spurs out-pressed four of their six opponents. Manchester United and Stoke pressed them harder than they pressed back, and Stoke held Spurs to their least intense press of the window (14.9).</p>
+        <p>Opponents' PPDA against Spurs was often very high (19.3 for West Brom, 24.5 for Newcastle): teams sat deep and let Spurs have the ball.</p>
+      </div>
+    </div>
+
+    <figure>
+      <img src="pressure_map.png" alt="Heat map of Tottenham Hotspur pressures">
+      <figcaption>Share of all Spurs pressures by zone. Spurs attack left to right.</figcaption>
+    </figure>
+
+    <ul class="points">
+      <li><strong>The hottest zones are both flanks</strong>, from Spurs' own half to just past halfway: 8% on the right (Walker's side) and 7% on the left (Rose's side).</li>
+      <li><strong>The centre of midfield is relatively cool</strong> (2–4% per zone), and very little pressure is applied near the opponent's goal.</li>
+      <li>The press is a <strong>mid-block wide trap</strong>: let the opponent build, wait for the ball to reach a full-back or winger, then use the touchline to squeeze and win it back.</li>
+    </ul>
+
+    <div class="implication">
+      <span class="label">Implication</span>
+      <p>Avoid building through the wide areas of the middle third, where Spurs set their trap. Move the ball quickly through the centre, or switch play early before the press shifts across.</p>
+      <p>Going direct also works: Stoke reduced Spurs to their lowest pressing intensity of the window.</p>
+    </div>
+  </div>
+</section>
+
+<!-- TRANSITIONS -->
+<section id="transitions">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-no">03</span><h2>Transitions</h2></div>
+    <p class="lede">Evenly matched in volume, but Spurs lose the ball high up the pitch and are exposed centrally when they do.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>Open-play regains</th><th>Shots within 15s</th><th>% regains → fast shot</th><th>xG</th><th>Goals</th></tr></thead>
+        <tbody>
+          <tr><td>Spurs attacking</td><td>219</td><td>13</td><td>5.9%</td><td>2.03</td><td>3</td></tr>
+          <tr><td>Opponents vs Spurs</td><td>206</td><td>13</td><td>6.3%</td><td>1.41</td><td>2</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure>
+      <img src="transitions.png" alt="Tottenham Hotspur attacking and defensive transitions">
+      <figcaption>Left: from where Spurs won the ball to their shot within 15 seconds. Right: from where Spurs lost the ball to the opponent's shot within 15 seconds. Dot size = xG; gold = goal. Arrows are drawn straight from regain to shot, not along the ball's route.</figcaption>
+    </figure>
+
+    <div class="two-col">
+      <div>
+        <h3 style="margin-top:0">Spurs attacking</h3>
+        <ul class="points">
+          <li>Most regains come in the <strong>middle third and wide</strong>, matching the pressure map: the wide trap is where their transitions start.</li>
+          <li>Their best chances are <strong>central, around the penalty spot</strong> (about 0.16 xG per shot against 0.11 conceded).</li>
+          <li>For a pressing team, they <strong>don't create more fast shots than they concede</strong>.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="margin-top:0">Spurs defending</h3>
+        <ul class="points">
+          <li><strong>79%</strong> of open-play turnovers happen in the opponent's half.</li>
+          <li>Several fast attacks go almost the length of the pitch in under 15 seconds.</li>
+          <li>Chances conceded are <strong>close-range and central</strong>.</li>
+        </ul>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Channel into final third</th><th>Fast attacks</th><th>Share</th></tr></thead>
+            <tbody>
+              <tr class="hl"><td>Central</td><td>7</td><td>54%</td></tr>
+              <tr><td>Spurs' right (Walker side)</td><td>4</td><td>31%</td></tr>
+              <tr><td>Spurs' left (Rose side)</td><td>2</td><td>15%</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="implication">
+      <span class="label">Implication</span>
+      <p>Win it and attack the middle quickly. With the centre-backs split and full-backs high, the central gap is the fastest route to goal; the space behind Walker is the secondary option.</p>
+    </div>
+    <p class="note">Small sample: 13 fast attacks each way across 6 matches. Treat these as tendencies to confirm on video.</p>
+  </div>
+</section>
+
+<!-- SET PIECES -->
+<section id="set-pieces">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-no">04</span><h2>Set pieces</h2></div>
+    <p class="lede">Spurs' most productive source of chances in this window, and a weakness when defending.</p>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>Corners</th><th>% reaching a teammate</th><th>Shots from corners</th><th>Shots from free kicks</th><th>Set-piece xG</th><th>Goals</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>Spurs</td><td>40</td><td>37.5%</td><td>15</td><td>21</td><td>3.59</td><td>4</td></tr>
+          <tr><td>Opponents vs Spurs</td><td>31</td><td>45.2%</td><td>12</td><td>9</td><td>1.27</td><td>3</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <figure>
+      <img src="corners.png" alt="Corner delivery end points for and against Tottenham Hotspur">
+      <figcaption>Where corners ended up. Left: Spurs' corners. Right: corners against Spurs. Blue = inswinging, amber = outswinging, grey = straight or short.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Corner target zone</th><th>Near post</th><th>Central</th><th>Far post</th><th>Short / edge of box</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>Spurs corners</td><td>42%</td><td>32%</td><td>8%</td><td>18%</td></tr>
+          <tr><td>Opponents vs Spurs</td><td>29%</td><td>29%</td><td>16%</td><td>26%</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <ul class="points">
+      <li><strong>Set pieces produced more xG (3.59) than fast transitions (2.03).</strong> Free kicks stand out, with 21 shots from free-kick situations.</li>
+      <li><strong>Spurs target the near post.</strong> They mix inswingers and outswingers (15 each), but 74% of corners go near post or central and only 8% to the far post.</li>
+      <li><strong>Vulnerable defending corners.</strong> Opponents reached a teammate with 45% of corners, and Spurs conceded 3 set-piece goals from only 1.27 xG.</li>
+      <li><strong>Opponents often went short</strong> (26%), drawing Spurs' markers out before delivering.</li>
+    </ul>
+
+    <div class="implication">
+      <span class="label">Implication</span>
+      <p><strong>Stop them:</strong> defend the near-post zone first with our best header, with cover for flick-ons. Avoid fouls in our own half.</p>
+      <p><strong>Hurt them:</strong> use short corners to move their markers, then deliver into the six-yard box.</p>
+    </div>
+  </div>
+</section>
+
+<!-- KEY PLAYERS -->
+<section id="key-players">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-no">05</span><h2>Key player threats</h2></div>
+    <p class="lede">The threat is spread across several players, with a clear chain: Lamela and Eriksen supply, Kane and Alli finish.</p>
+
+    <figure>
+      <img src="key_players.png" alt="Shot maps and open-play key passes for Kane, Lamela, Eriksen and Alli">
+      <figcaption>Shots (size = xG, gold = goal) and open-play key passes (arrows) for each player in the 6-match window.</figcaption>
+    </figure>
+
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Player</th><th>Mins</th><th>Shots</th><th>Goals</th><th>npxG</th><th>xA</th><th>Key passes</th><th>Box entries</th><th>npxG+xA p90</th></tr></thead>
+        <tbody>
+          <tr><td>Dele Alli</td><td>264</td><td>9</td><td>3</td><td>2.13</td><td>1.13</td><td>10</td><td>5</td><td>1.11</td></tr>
+          <tr><td>Erik Lamela</td><td>546</td><td>11</td><td>2</td><td>1.19</td><td>3.25</td><td>14</td><td>24</td><td>0.73</td></tr>
+          <tr><td>Christian Eriksen</td><td>572</td><td>21</td><td>0</td><td>1.36</td><td>2.52</td><td>11</td><td>18</td><td>0.61</td></tr>
+          <tr><td>Harry Kane</td><td>565</td><td>26</td><td>3</td><td>3.15</td><td>0.16</td><td>3</td><td>18</td><td>0.53</td></tr>
+          <tr><td>Kyle Walker</td><td>548</td><td>5</td><td>0</td><td>0.19</td><td>0.79</td><td>8</td><td>12</td><td>0.16</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="summary-grid">
+      <div class="card">
+        <span class="tag">Finisher</span>
+        <h3>Harry Kane</h3>
+        <p>The most shots (26) and npxG (3.15) in the team, but many efforts come from outside the box. His goals come from central, close-range positions. <strong>Keep him outside the box and keep a centre-back tight once the ball goes wide.</strong></p>
+      </div>
+      <div class="card">
+        <span class="tag">Main creator</span>
+        <h3>Erik Lamela</h3>
+        <p>The most xA (3.25), key passes (14) and box entries (24), mainly from the right half-space. <strong>Keep our left side compact and double up, which also limits Walker's overlaps.</strong></p>
+      </div>
+      <div class="card">
+        <span class="tag">Deep creator</span>
+        <h3>Christian Eriksen</h3>
+        <p>21 shots and no goals, almost all from range. The bigger danger is his passing from deep: through balls and diagonals into the channels. <strong>Press him when he receives facing forward between the lines.</strong></p>
+      </div>
+      <div class="card">
+        <span class="tag">Late runner</span>
+        <h3>Dele Alli</h3>
+        <p>The most dangerous per 90: 3 goals in 264 minutes, all from close-range, central positions after late runs. <strong>Midfielders must track his runs all the way into the box.</strong> Check his availability: he played under half of this window.</p>
+      </div>
+    </div>
+    <p class="note">Players with under 180 minutes were excluded. Son (197 minutes) was left out of the profiles because the sample is too small.</p>
+  </div>
+</section>
+
+<!-- GAME PLAN -->
+<section id="game-plan">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-no">06</span><h2>How to beat them</h2></div>
+    <p class="lede">The game plan, with each point tied to the evidence above.</p>
+
+    <div class="plan-grid">
+      <div class="card">
+        <h3>In possession</h3>
+        <ul>
+          <li>Avoid slow build-up through the wide areas of the middle third, where Spurs set their pressing trap.</li>
+          <li>Play through the centre or switch early before the press shifts.</li>
+          <li>Be willing to go direct to bypass the press, as Stoke did.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Out of possession</h3>
+        <ul>
+          <li>Close the right half-space to cut off Lamela and Walker.</li>
+          <li>Press Eriksen when he receives between the lines; let him shoot from range.</li>
+          <li>Track Alli's late runs; keep Kane outside the box.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Transitions</h3>
+        <ul>
+          <li>On winning the ball, attack the central gap between the split centre-backs immediately.</li>
+          <li>Secondary route: the space behind Walker.</li>
+          <li>Keep cover when we lose it: their best fast-break chances are central, around the penalty spot.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Set pieces</h3>
+        <ul>
+          <li>Defending: protect the near-post zone first; avoid fouls in our own half.</li>
+          <li>Attacking: use short corners to move their markers, then deliver into the six-yard box.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- METHOD -->
+<section id="method">
+  <div class="wrap">
+    <div class="sec-head"><span class="sec-no">07</span><h2>Method and data notes</h2></div>
+    <p class="lede">How the numbers were produced, and their limits.</p>
+    <ul class="points">
+      <li><strong>Data:</strong> Hudl StatsBomb open event data, Premier League 2015/16. Analysis in Python (pandas, statsbombpy, mplsoccer). The full notebook is on GitHub: <a href="https://github.com/reecesmithanalysis/spurs-opposition-report/blob/main/opposition_report.ipynb">opposition_report.ipynb</a>.</li>
+      <li><strong>Window:</strong> Spurs' last 6 league matches, to mirror a real pre-match preparation window. League PPDA uses all 380 matches.</li>
+      <li><strong>PPDA:</strong> opponent passes in their defensive 60% of the pitch divided by tackles, interceptions and fouls in the same zone. Values are higher than some published PPDA figures because definitions vary, but every team is measured the same way, so the ranking holds.</li>
+      <li><strong>Transitions:</strong> open-play possessions (regular play or counters) with a shot within 15 seconds of the first on-ball action. The final-third entry channel is the location of the first action at or beyond the attacking third line.</li>
+      <li><strong>Set pieces:</strong> shots are attributed by the possession's play pattern, so some are second balls rather than first contact. Corners ending outside the width of the penalty area are classed as short.</li>
+      <li><strong>Players:</strong> minutes calculated from starting line-ups and substitutions; npxG excludes penalties; xA is the xG of shots assisted.</li>
+      <li><strong>Sample size:</strong> six matches is a realistic preparation window but a small sample. Findings are tendencies to confirm on video, not certainties.</li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="meta">
+      <span>Report by <strong>Reece Smith</strong> · <a href="https://github.com/reecesmithanalysis">github.com/reecesmithanalysis</a> · MSc Football Science · PFSA Level 1–3 Performance Analysis</span>
+      <span class="data-credit">Data provided by <img src="hudl-statsbomb-logo-reversed.png" alt="Hudl StatsBomb"></span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
